@@ -5,34 +5,40 @@ require('dotenv').config();
 
 const User = require('./models/User');
 
-const createAdmin = async () => {
+const resetAdmin = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
     const email = 'admin@example.com';
-
-    const existingAdmin = await User.findOne({ email });
-
-    if (existingAdmin) {
-      console.log('Admin already exists!');
-      return;
-    }
-
     const hashedPassword = await bcrypt.hash('Admin123', 10);
 
-    await User.create({
-      name: 'Admin',
-      email,
-      password: hashedPassword,
-      role: 'ADMIN'
-    });
+    const admin = await User.findOneAndUpdate(
+      { email },
+      {
+        $set: {
+          name: 'Admin',
+          password: hashedPassword,
+          role: 'ADMIN'
+        }
+      },
+      {
+  new: true,
+  upsert: true,
+  runValidators: true
+}
+    );
 
-    console.log('Admin created successfully!');
+    if (!admin) {
+      console.log('Admin account not found.');
+    } else {
+      console.log('Admin password reset successfully!');
+    }
+
   } catch (error) {
-    console.error(error);
+    console.error('Error:', error.message);
   } finally {
     await mongoose.disconnect();
   }
 };
 
-createAdmin();
+resetAdmin();
