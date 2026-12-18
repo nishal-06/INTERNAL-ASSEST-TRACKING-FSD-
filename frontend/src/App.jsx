@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Dashboard from './Dashboard';
 import './App.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = 'https://assest-tracker-backend.onrender.com/api/auth';
 
 function App() {
   const [email, setEmail] = useState('');

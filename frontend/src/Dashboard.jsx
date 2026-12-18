@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import './Dashboard.css';
 
-const API = 'http://localhost:5000/api';
+const API = 'https://assest-tracker-backend.onrender.com/api';
 
 function Dashboard({ onLogout }) {
   const token = localStorage.getItem('token');
