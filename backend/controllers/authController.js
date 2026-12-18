@@ -8,21 +8,18 @@ const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
         message: 'Please provide name, email and password'
       });
     }
 
-    // Check password length
     if (password.length < 6) {
       return res.status(400).json({
         message: 'Password must be at least 6 characters'
       });
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({
       email: email.toLowerCase().trim()
     });
@@ -33,10 +30,8 @@ const register = async (req, res) => {
       });
     }
 
-    // Hash password before saving
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user (public registration always creates USER)
     const user = await User.create({
       name,
       email: email.toLowerCase().trim(),
@@ -62,7 +57,6 @@ const register = async (req, res) => {
   }
 };
 
-
 // LOGIN USER
 const login = async (req, res) => {
   try {
@@ -74,27 +68,24 @@ const login = async (req, res) => {
       });
     }
 
-    // Find user by email
     const user = await User.findOne({
       email: email.toLowerCase().trim()
     });
 
     if (!user) {
-      return res.status(401).json({
-        message: 'Invalid email or password'
+      return res.status(404).json({
+        message: 'User not found'
       });
     }
 
-    // Compare entered password with hashed password
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
-        message: 'Invalid email or password'
+        message: 'Incorrect password'
       });
     }
 
-    // Generate JWT token
     const token = jwt.sign(
       {
         id: user._id,
@@ -124,6 +115,5 @@ const login = async (req, res) => {
     });
   }
 };
-
 
 module.exports = { register, login };
